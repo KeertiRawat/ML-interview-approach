@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Expert Notes — Interview Mastery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #f7826a;
+    --accent3: #4af0c4;
+    --accent4: #f0c44a;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --code-bg: #0e0e1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,106,247,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: 50px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(74,240,196,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 600px;
+    font-weight: 300;
+  }
+
+  /* LAYOUT */
+  .container {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 200px);
+  }
+
+  /* SIDEBAR NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 20px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-track { background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-section {
+    margin-bottom: 28px;
+  }
+
+  .nav-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-left: 8px;
+  }
+
+  nav a {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border-left: 2px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+
+  /* MAIN CONTENT */
+  main {
+    padding: 40px 56px;
+    max-width: 960px;
+  }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 72px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #fff;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h2 .icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #d0d0e8;
+    margin: 28px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3::before {
+    content: '';
+    width: 3px;
+    height: 16px;
+    background: var(--accent2);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  p { margin-bottom: 14px; color: #c0c0d8; }
+
+  strong { color: var(--text); font-weight: 500; }
+
+  em { color: var(--accent3); font-style: normal; font-family: 'DM Mono', monospace; font-size: 0.88em; }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .card.purple::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .card.orange::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .card.green::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .card.yellow::before { background: linear-gradient(90deg, var(--accent4), transparent); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* CALLOUT BOXES */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+
+  .callout.tip { background: rgba(74,240,196,0.06); border-color: var(--accent3); }
+  .callout.warn { background: rgba(247,130,106,0.06); border-color: var(--accent2); }
+  .callout.info { background: rgba(124,106,247,0.06); border-color: var(--accent); }
+  .callout.key { background: rgba(240,196,74,0.06); border-color: var(--accent4); }
+
+  .callout-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .callout.tip .callout-label { color: var(--accent3); }
+  .callout.warn .callout-label { color: var(--accent2); }
+  .callout.info .callout-label { color: var(--accent); }
+  .callout.key .callout-label { color: var(--accent4); }
+
+  .callout p { margin: 0; font-size: 14px; }
+
+  /* CODE */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent3);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #c0c0d8;
+  }
+
+  pre .kw { color: var(--accent); }
+  pre .fn { color: var(--accent3); }
+  pre .str { color: var(--accent2); }
+  pre .cm { color: var(--muted); font-style: italic; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 10px; border: 1px solid var(--border); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    color: #c0c0d8;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(124,106,247,0.04); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .badge.good { background: rgba(74,240,196,0.12); color: var(--accent3); }
+  .badge.bad { background: rgba(247,130,106,0.12); color: var(--accent2); }
+  .badge.ok { background: rgba(124,106,247,0.12); color: var(--accent); }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 24px 0;
+    align-items: center;
+  }
+
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    padding: 0 8px;
+    font-size: 18px;
+  }
+
+  /* INTERVIEW HIGHLIGHT */
+  .interview-q {
+    background: linear-gradient(135deg, rgba(124,106,247,0.08), rgba(74,240,196,0.04));
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 16px 0;
+  }
+
+  .interview-q .q {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .interview-q .a {
+    font-size: 13.5px;
+    color: #c8c8e0;
+  }
+
+  /* LIST STYLES */
+  ul, ol {
+    margin: 12px 0 12px 20px;
+    color: #c0c0d8;
+  }
+
+  li { margin-bottom: 6px; font-size: 14px; }
+
+  li::marker { color: var(--accent); }
+
+  /* CHEAT FORMULA */
+  .formula {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent4);
+    text-align: center;
+  }
+
+  /* SECTION DIVIDER */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* TOC PILL */
+  .toc-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 3px;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+
+  .toc-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* SCROLLBAR */
+  main::-webkit-scrollbar { width: 6px; }
+  main::-webkit-scrollbar-track { background: transparent; }
+  main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 24px 20px; }
+    h1 { font-size: 32px; }
+    header { padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">// expert notes — machine learning</div>
+  <h1>ML Interview<br>Mastery Guide</h1>
+  <p class="subtitle">End-to-end problem solving: data to deployment. Everything you need to confidently approach any ML scenario in interviews.</p>
+  <div style="margin-top: 24px;">
+    <a href="#pipeline" class="toc-pill">ML Pipeline</a>
+    <a href="#cleaning" class="toc-pill">Data Cleaning</a>
+    <a href="#eda" class="toc-pill">EDA</a>
+    <a href="#features" class="toc-pill">Feature Engineering</a>
+    <a href="#models" class="toc-pill">Model Selection</a>
+    <a href="#evaluation" class="toc-pill">Evaluation</a>
+    <a href="#tuning" class="toc-pill">Hyperparameter Tuning</a>
+    <a href="#imbalance" class="toc-pill">Class Imbalance</a>
+    <a href="#scenarios" class="toc-pill">Interview Scenarios</a>
+    <a href="#deployment" class="toc-pill">Deployment</a>
+  </div>
+</header>
+
+<div class="container">
+<nav>
+  <div class="nav-section">
+    <div class="nav-section-title">Foundation</div>
+    <a href="#pipeline">ML Pipeline Overview</a>
+    <a href="#problem-framing">Problem Framing</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Data</div>
+    <a href="#cleaning">Data Cleaning</a>
+    <a href="#missing">Missing Data</a>
+    <a href="#outliers">Outliers</a>
+    <a href="#eda">EDA</a>
+    <a href="#features">Feature Engineering</a>
+    <a href="#encoding">Encoding & Scaling</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Modeling</div>
+    <a href="#models">Model Selection</a>
+    <a href="#linear">Linear Models</a>
+    <a href="#tree">Tree-Based</a>
+    <a href="#ensemble">Ensembles</a>
+    <a href="#neural">Neural Networks</a>
+    <a href="#unsupervised">Unsupervised</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Optimization</div>
+    <a href="#evaluation">Evaluation Metrics</a>
+    <a href="#tuning">Hyperparameter Tuning</a>
+    <a href="#imbalance">Class Imbalance</a>
+    <a href="#bias-variance">Bias-Variance</a>
+    <a href="#regularization">Regularization</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Advanced</div>
+    <a href="#scenarios">Interview Scenarios</a>
+    <a href="#deployment">Deployment</a>
+    <a href="#cheatsheet">Quick Cheatsheet</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════ SECTION 1: PIPELINE ═══════════════ -->
+<div class="section" id="pipeline">
+  <div class="section-number">01 — FOUNDATION</div>
+  <h2><span class="icon" style="background:rgba(124,106,247,0.15)">⚙</span> The ML Pipeline (End-to-End)</h2>
+
+  <p>Every ML problem follows this mental model. In interviews, always <strong>structure your answer around this flow</strong> before diving into specifics.</p>
+
+  <div class="flow" style="flex-direction:column; gap:2px; align-items:flex-start;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="flow-step" style="border-color:rgba(124,106,247,0.5)">1. Problem Framing</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:rgba(247,130,106,0.4)">2. Data Collection</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:rgba(247,130,106,0.4)">3. EDA</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:rgba(74,240,196,0.4)">4. Cleaning</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:rgba(74,240,196,0.4)">5. Feature Engineering</div>
+    </div>
+    <div style="padding-left: 60px; color: var(--accent); font-size:20px;">↓</div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="flow-step" style="border-color:rgba(240,196,74,0.4)">10. Deploy & Monitor</div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-step" style="border-color:rgba(240,196,74,0.4)">9. Iterate</div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-step" style="border-color:rgba(240,196,74,0.4)">8. Evaluation</div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-step" style="border-color:rgba(240,196,74,0.4)">7. Training</div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-step" style="border-color:rgba(240,196,74,0.4)">6. Model Selection</div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">💡 Interview Tip</div>
+    <p>Always start by clarifying the problem. Ask: <strong>What's the business objective? What does success look like? What data do we have? What are the constraints (latency, interpretability)?</strong> This signals senior-level thinking.</p>
+  </div>
+</div>
+
+<!-- ═══════════════ PROBLEM FRAMING ═══════════════ -->
+<div class="section" id="problem-framing">
+  <h3>Problem Framing — Before Touching Data</h3>
+
+  <p>The single most important step. Misframing the problem wastes everything downstream.</p>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">Supervised or Unsupervised?</div>
+      <p>Do you have labeled data? If yes → supervised. Clustering/anomaly/dim-reduction → unsupervised. No labels but reward signal → RL.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">Classification or Regression?</div>
+      <p>Discrete output (spam/not spam, churn/no-churn) → Classification. Continuous output (price, temperature) → Regression.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">What Metric Matters?</div>
+      <p>Business goals dictate metrics. False positives acceptable? → Maximize recall. Precision critical? → Optimize precision. Both? → F1.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">Constraints</div>
+      <p>Latency (real-time vs batch), interpretability required (finance/medical), data size, compute budget, fairness requirements.</p>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 2: DATA CLEANING ═══════════════ -->
+<div class="section" id="cleaning">
+  <div class="section-number">02 — DATA</div>
+  <h2><span class="icon" style="background:rgba(247,130,106,0.15)">🧹</span> Data Cleaning</h2>
+
+  <p><strong>"Garbage in, garbage out."</strong> This is where 60-70% of real-world ML time is spent. Know it cold.</p>
+
+  <h3 id="missing">Handling Missing Data</h3>
+
+  <p>First ask: <strong>Why is data missing?</strong> The mechanism determines your strategy.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mechanism</th>
+          <th>Definition</th>
+          <th>Best Approach</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>MCAR</strong> — Missing Completely at Random</td>
+          <td>Missingness is random, unrelated to data</td>
+          <td>Simple imputation or drop rows safe</td>
+        </tr>
+        <tr>
+          <td><strong>MAR</strong> — Missing at Random</td>
+          <td>Missingness depends on other observed variables</td>
+          <td>Model-based imputation (use other features)</td>
+        </tr>
+        <tr>
+          <td><strong>MNAR</strong> — Missing Not at Random</td>
+          <td>Missingness depends on the missing value itself (e.g., high earners hide salary)</td>
+          <td>Domain knowledge; indicator variable; collect data</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Imputation Strategies</h3>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">Mean / Median / Mode</div>
+      <p>Simple. Mean for normal distributions. <strong>Median</strong> for skewed data (robust to outliers). Mode for categoricals. Destroys variance.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">KNN Imputation</div>
+      <p>Impute using k nearest neighbors. Preserves local structure. Expensive on large datasets. Works well when features correlate.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">MICE / Iterative Imputer</div>
+      <p>Models each feature with missing values as function of others. Iterates until convergence. Best for MAR data. sklearn's <code>IterativeImputer</code>.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">Flag + Fill</div>
+      <p>Create <code>feature_missing</code> binary column (preserves MNAR signal), then fill with median/0. Always do this for MNAR.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠ Common Mistake</div>
+    <p>Fitting imputer on <strong>all data</strong> before train-test split → data leakage. Always fit imputer on train set only, then transform both train and test.</p>
+  </div>
+
+  <h3 id="outliers">Handling Outliers</h3>
+
+  <p>Outliers can be errors <strong>or</strong> valid extreme values. Always investigate before removing.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>How It Works</th><th>When to Use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Z-Score</strong></td><td>Flag points > 3 std devs from mean</td><td>Normal distributions</td></tr>
+        <tr><td><strong>IQR Method</strong></td><td>Flag < Q1 - 1.5×IQR or > Q3 + 1.5×IQR</td><td>Skewed data (robust)</td></tr>
+        <tr><td><strong>Isolation Forest</strong></td><td>ML model; anomalies isolated with fewer splits</td><td>High-dimensional data</td></tr>
+        <tr><td><strong>DBSCAN</strong></td><td>Density-based; outliers = points with no cluster</td><td>Spatial/structured data</td></tr>
+        <tr><td><strong>Winsorization</strong></td><td>Cap values at 5th/95th percentile</td><td>When you want to keep but dampen extremes</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Duplicates & Data Type Issues</h3>
+  <ul>
+    <li><strong>Exact duplicates</strong>: <code>df.drop_duplicates()</code> — always check</li>
+    <li><strong>Near-duplicates</strong>: Fuzzy matching (e.g., same person, different name spelling)</li>
+    <li><strong>Type coercion</strong>: Numeric stored as strings, dates as objects — fix before modeling</li>
+    <li><strong>Label encoding issues</strong>: "2022-01-01" vs "01-Jan-2022" — standardize</li>
+    <li><strong>Inconsistent categories</strong>: "USA", "U.S.A", "us" → normalize</li>
+  </ul>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 3: EDA ═══════════════ -->
+<div class="section" id="eda">
+  <h2><span class="icon" style="background:rgba(74,240,196,0.15)">🔍</span> Exploratory Data Analysis</h2>
+
+  <p>EDA is about building intuition. You should come out knowing: data distributions, class balance, feature-target relationships, and what preprocessing is needed.</p>
+
+  <h3>EDA Checklist</h3>
+  <ul>
+    <li><strong>Shape & dtypes</strong>: <code>df.shape</code>, <code>df.dtypes</code>, <code>df.info()</code></li>
+    <li><strong>Missing values</strong>: <code>df.isnull().sum()</code> — visualize with heatmap</li>
+    <li><strong>Target distribution</strong>: Is it balanced? Skewed? (critical for classification)</li>
+    <li><strong>Univariate analysis</strong>: Histograms, boxplots, value_counts for each feature</li>
+    <li><strong>Bivariate analysis</strong>: Correlation matrix, scatter plots, group-by target</li>
+    <li><strong>Multivariate</strong>: Pairplot, PCA to spot structure</li>
+    <li><strong>Cardinality</strong>: High-cardinality categoricals need special treatment</li>
+    <li><strong>Time patterns</strong>: If time-series, look for seasonality, trends, leakage</li>
+  </ul>
+
+  <div class="callout info">
+    <div class="callout-label">📊 Key Insights to Extract</div>
+    <p>Which features correlate with the target? (Pearson for numeric, Cramér's V for categorical). Which features correlate with <em>each other</em> (multicollinearity)? Are there obvious non-linear relationships? Are there data quality issues hiding in summaries?</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 4: FEATURE ENGINEERING ═══════════════ -->
+<div class="section" id="features">
+  <h2><span class="icon" style="background:rgba(240,196,74,0.15)">⚗</span> Feature Engineering</h2>
+
+  <p>The art of creating better inputs. <strong>Good features beat complex models every time.</strong></p>
+
+  <h3 id="encoding">Encoding Categorical Variables</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Technique</th><th>When</th><th>Pros/Cons</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Label Encoding</strong></td>
+          <td>Ordinal categories (S < M < L)</td>
+          <td><span class="badge good">Simple</span> Implies false order if not ordinal</td>
+        </tr>
+        <tr>
+          <td><strong>One-Hot Encoding</strong></td>
+          <td>Low-cardinality nominal (< 10 cats)</td>
+          <td><span class="badge good">No order</span> <span class="badge bad">Dimensionality explosion</span></td>
+        </tr>
+        <tr>
+          <td><strong>Target Encoding</strong></td>
+          <td>High-cardinality categoricals</td>
+          <td><span class="badge good">Compact</span> <span class="badge bad">Leakage risk — use CV</span></td>
+        </tr>
+        <tr>
+          <td><strong>Frequency Encoding</strong></td>
+          <td>High-cardinality, when count matters</td>
+          <td><span class="badge ok">Simple</span> Loses distinction between same-frequency cats</td>
+        </tr>
+        <tr>
+          <td><strong>Binary Encoding</strong></td>
+          <td>Medium-high cardinality</td>
+          <td><span class="badge good">log2(n) features</span> vs OHE's n</td>
+        </tr>
+        <tr>
+          <td><strong>Embeddings</strong></td>
+          <td>Very high cardinality (e.g., user IDs)</td>
+          <td><span class="badge good">Captures semantic similarity</span> Needs more data</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Scaling Numerical Features</h3>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">StandardScaler (Z-score)</div>
+      <p>Mean=0, Std=1. Use when distribution is roughly normal. Needed for: <strong>Linear models, SVM, PCA, KNN, Neural Nets</strong>.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">MinMaxScaler</div>
+      <p>Scales to [0,1]. Sensitive to outliers. Good when you need bounded range. Also for Neural Nets with sigmoid.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">RobustScaler</div>
+      <p>Uses IQR. Best when <strong>outliers are present</strong>. Subtracts median, divides by IQR.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">Log / Box-Cox Transform</div>
+      <p>For highly skewed features. Log1p for non-negative. Box-Cox handles negative. Normalizes distribution.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠ When NOT to Scale</div>
+    <p>Tree-based models (Decision Trees, Random Forest, XGBoost, LightGBM) don't need scaling — they split on thresholds, not distances. Scaling won't hurt but adds unnecessary steps.</p>
+  </div>
+
+  <h3>Feature Creation Techniques</h3>
+  <ul>
+    <li><strong>Polynomial features</strong>: x², x³, x₁×x₂ — captures non-linear relationships for linear models</li>
+    <li><strong>Date decomposition</strong>: Extract year, month, day, weekday, is_weekend, quarter from timestamps</li>
+    <li><strong>Lag features</strong>: For time-series, previous N values as features</li>
+    <li><strong>Rolling statistics</strong>: Rolling mean, std, min, max over a window</li>
+    <li><strong>Ratio features</strong>: debt_to_income, clicks_per_view — often highly predictive</li>
+    <li><strong>Binning/Discretization</strong>: Convert continuous to bins (age groups) — helps noisy features</li>
+    <li><strong>Interaction features</strong>: Combine domain-knowledge-driven feature pairs</li>
+    <li><strong>Text features</strong>: TF-IDF, word count, sentiment score, embeddings (BERT)</li>
+  </ul>
+
+  <h3>Feature Selection</h3>
+  <ul>
+    <li><strong>Filter methods</strong>: Correlation, mutual information, chi-squared (fast, model-agnostic)</li>
+    <li><strong>Wrapper methods</strong>: RFE (Recursive Feature Elimination) — slower but model-aware</li>
+    <li><strong>Embedded methods</strong>: L1 regularization (Lasso zeroes coefficients), feature importances from tree models</li>
+    <li><strong>Variance threshold</strong>: Drop near-zero variance features</li>
+    <li><strong>VIF (Variance Inflation Factor)</strong>: Detect multicollinearity; drop features with VIF > 10</li>
+  </ul>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 5: MODEL SELECTION ═══════════════ -->
+<div class="section" id="models">
+  <div class="section-number">03 — MODELING</div>
+  <h2><span class="icon" style="background:rgba(124,106,247,0.15)">🧠</span> Model Selection Framework</h2>
+
+  <div class="callout key">
+    <div class="callout-label">🗝 The Golden Rule</div>
+    <p>Start simple (logistic regression, linear regression). Understand baseline. Then increase complexity. A 0.5% gain from a complex model may not be worth maintenance cost. <strong>Always compare to a baseline (majority class, mean prediction).</strong></p>
+  </div>
+
+  <h3 id="linear">Linear Models</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Task</th><th>When to Use</th><th>When to Avoid</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Linear Regression</strong></td>
+          <td>Regression</td>
+          <td>Linear relationships, interpretability needed, small data</td>
+          <td>Non-linear patterns, many outliers</td>
+        </tr>
+        <tr>
+          <td><strong>Logistic Regression</strong></td>
+          <td>Classification</td>
+          <td>Baseline, interpretability critical (finance, medical), probabilities needed</td>
+          <td>Complex non-linear boundaries</td>
+        </tr>
+        <tr>
+          <td><strong>Ridge (L2)</strong></td>
+          <td>Regression</td>
+          <td>Multicollinearity, all features relevant, keeps all features small</td>
+          <td>When feature selection needed</td>
+        </tr>
+        <tr>
+          <td><strong>Lasso (L1)</strong></td>
+          <td>Regression</td>
+          <td>Feature selection needed, sparse solutions</td>
+          <td>Highly correlated features (selects only one arbitrarily)</td>
+        </tr>
+        <tr>
+          <td><strong>ElasticNet</strong></td>
+          <td>Regression</td>
+          <td>Both feature selection + group selection with correlated features</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>SVM / SVC</strong></td>
+          <td>Both</td>
+          <td>High-dimensional data, text classification, small/medium datasets, clear margin of separation</td>
+          <td>Large datasets (O(n²) training), noisy data, probability calibration needed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="tree">Tree-Based Models</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Best For</th><th>Key Properties</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Decision Tree</strong></td>
+          <td>Interpretable baseline, rules needed</td>
+          <td>Highly interpretable, prone to overfitting, no scaling needed</td>
+        </tr>
+        <tr>
+          <td><strong>Random Forest</strong></td>
+          <td>Tabular data, robust general purpose</td>
+          <td>Bagging + feature subsampling, robust to noise, handles missing data somewhat, slow prediction</td>
+        </tr>
+        <tr>
+          <td><strong>Extra Trees</strong></td>
+          <td>Faster alternative to RF</td>
+          <td>Random split thresholds, faster training, slightly more variance</td>
+        </tr>
+        <tr>
+          <td><strong>XGBoost</strong></td>
+          <td>Structured/tabular competitions, large data</td>
+          <td>Gradient boosting, regularization built-in, handles missing values, very powerful</td>
+        </tr>
+        <tr>
+          <td><strong>LightGBM</strong></td>
+          <td>Large datasets, high cardinality categoricals</td>
+          <td>Leaf-wise growth (faster than level-wise), lower memory, slightly less stable</td>
+        </tr>
+        <tr>
+          <td><strong>CatBoost</strong></td>
+          <td>Many categorical features</td>
+          <td>Native categorical handling, symmetric trees, good out of box, slower training</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-label">💬 Interview Signal</div>
+    <p>When asked "which model would you use?", say: <em>"I'd start with logistic regression / linear regression as a baseline for interpretability, then try Random Forest for non-linear patterns, and finally XGBoost/LightGBM which typically performs best on tabular data. The choice depends on the data size, whether interpretability is required, and the tradeoff between training and inference speed."</em></p>
+  </div>
+
+  <h3 id="neural">Neural Networks</h3>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">MLP (Feedforward)</div>
+      <p>Tabular data when you have lots of it. Often beaten by GBMs on tabular data. Use when interactions are complex and data is huge.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">CNN</div>
+      <p>Images, spatial data, sometimes text with 1D convolution. Exploits local spatial structure via filters.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">RNN / LSTM / GRU</div>
+      <p>Sequential data with long-range dependencies. Time series, NLP. Replaced largely by Transformers but still valid for smaller models.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">Transformers</div>
+      <p>NLP (BERT, GPT), vision (ViT), time-series. Attention mechanism captures global context. Needs a lot of data and compute.</p>
+    </div>
+  </div>
+
+  <h3 id="unsupervised">Unsupervised Learning</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Algorithm</th><th>Use Case</th><th>Key Params / Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>K-Means</strong></td><td>Customer segmentation, general clustering</td><td>k = n_clusters (use elbow method / silhouette). Assumes spherical clusters. Sensitive to scale.</td></tr>
+        <tr><td><strong>DBSCAN</strong></td><td>Arbitrary-shaped clusters, anomaly detection</td><td>eps (radius), min_samples. Doesn't need k. Handles noise. Struggles with varying density.</td></tr>
+        <tr><td><strong>Hierarchical</strong></td><td>When dendrogram/hierarchy needed</td><td>No need to prespecify k. Agglomerative (bottom-up) most common. Expensive O(n³).</td></tr>
+        <tr><td><strong>PCA</strong></td><td>Dimensionality reduction, visualization, noise removal</td><td>Captures max variance directions. Choose components by explained variance ratio (~95%). Linear.</td></tr>
+        <tr><td><strong>t-SNE</strong></td><td>Visualization only (2D/3D)</td><td>Non-linear. Preserves local structure. Do NOT use for preprocessing — non-deterministic, slow.</td></tr>
+        <tr><td><strong>UMAP</strong></td><td>Visualization + can be used for preprocessing</td><td>Faster than t-SNE, better global structure preservation.</td></tr>
+        <tr><td><strong>Autoencoders</strong></td><td>Anomaly detection, non-linear dim reduction</td><td>Encode → bottleneck → decode. High reconstruction error = anomaly.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 6: EVALUATION ═══════════════ -->
+<div class="section" id="evaluation">
+  <div class="section-number">04 — OPTIMIZATION</div>
+  <h2><span class="icon" style="background:rgba(74,240,196,0.15)">📏</span> Evaluation Metrics</h2>
+
+  <p>Choosing the wrong metric is a critical failure. Know why each metric exists and when each is appropriate.</p>
+
+  <h3>Classification Metrics</h3>
+
+  <div class="formula">
+    Precision = TP / (TP + FP) &nbsp;&nbsp;|&nbsp;&nbsp; Recall = TP / (TP + FN) &nbsp;&nbsp;|&nbsp;&nbsp; F1 = 2 × (P × R) / (P + R)
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>When to Use</th><th>Cost of Error Type</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Accuracy</strong></td>
+          <td>Balanced classes only</td>
+          <td>Misleading with imbalanced data (99% "not fraud" accuracy = useless fraud model)</td>
+        </tr>
+        <tr>
+          <td><strong>Precision</strong></td>
+          <td>False positives are costly (spam filter, drug approval)</td>
+          <td>High precision = fewer false alarms. May miss true positives.</td>
+        </tr>
+        <tr>
+          <td><strong>Recall / Sensitivity</strong></td>
+          <td>False negatives are costly (cancer detection, fraud)</td>
+          <td>High recall = catch everything. May flag false alarms.</td>
+        </tr>
+        <tr>
+          <td><strong>F1 Score</strong></td>
+          <td>Balance precision & recall, imbalanced classes</td>
+          <td>Harmonic mean. Better than accuracy for imbalanced data.</td>
+        </tr>
+        <tr>
+          <td><strong>ROC-AUC</strong></td>
+          <td>Ranking quality, threshold-agnostic comparison</td>
+          <td>Area under TPR vs FPR curve. 1.0 = perfect, 0.5 = random. Works for balanced data.</td>
+        </tr>
+        <tr>
+          <td><strong>PR-AUC</strong></td>
+          <td>Highly imbalanced datasets</td>
+          <td>Precision-Recall curve. More informative than ROC when negatives dominate.</td>
+        </tr>
+        <tr>
+          <td><strong>Log Loss</strong></td>
+          <td>Probabilistic predictions, calibration matters</td>
+          <td>Penalizes confident wrong predictions heavily.</td>
+        </tr>
+        <tr>
+          <td><strong>MCC</strong></td>
+          <td>Very imbalanced, reliable single metric</td>
+          <td>Matthews Correlation Coefficient. Considers all confusion matrix quadrants.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Regression Metrics</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Formula</th><th>When to Use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MAE</strong></td><td>Mean |y - ŷ|</td><td>Outliers present, interpretable error in original units</td></tr>
+        <tr><td><strong>MSE</strong></td><td>Mean (y - ŷ)²</td><td>Large errors need heavy penalization, differentiable (gradient descent)</td></tr>
+        <tr><td><strong>RMSE</strong></td><td>√MSE</td><td>Same units as target, more interpretable than MSE</td></tr>
+        <tr><td><strong>MAPE</strong></td><td>Mean |y - ŷ| / |y| × 100</td><td>Percentage error needed, but fails when y ≈ 0</td></tr>
+        <tr><td><strong>R² (R-squared)</strong></td><td>1 - SS_res/SS_tot</td><td>How much variance explained. 1.0 = perfect. Can be negative (worse than mean).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Cross-Validation</h3>
+  <ul>
+    <li><strong>K-Fold CV</strong>: Split data into k folds, train on k-1, test on 1, rotate. Gold standard. Use k=5 or k=10.</li>
+    <li><strong>Stratified K-Fold</strong>: Maintains class ratio in each fold. <em>Always use for imbalanced classification.</em></li>
+    <li><strong>Time-Series Split</strong>: Respect temporal order — no future data in training set. Walk-forward validation.</li>
+    <li><strong>Leave-One-Out (LOO)</strong>: Extreme case (k=n). Expensive, high variance, use only for very small datasets.</li>
+    <li><strong>Group K-Fold</strong>: When samples from same entity (patient, user) shouldn't span train/test.</li>
+  </ul>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 7: BIAS-VARIANCE ═══════════════ -->
+<div class="section" id="bias-variance">
+  <h2><span class="icon" style="background:rgba(247,130,106,0.15)">⚖</span> Bias-Variance Tradeoff</h2>
+
+  <p>The fundamental tension in ML. <strong>Total Error = Bias² + Variance + Irreducible Noise</strong></p>
+
+  <div class="card-grid">
+    <div class="card orange">
+      <div class="card-title">High Bias (Underfitting)</div>
+      <p>Model too simple. High train error, high test error. Fix: More complexity (deeper model), more features, more epochs, less regularization.</p>
+    </div>
+    <div class="card purple">
+      <div class="card-title">High Variance (Overfitting)</div>
+      <p>Model too complex. Low train error, high test error. Fix: More data, regularization, simpler model, dropout, early stopping, pruning, ensembling.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">Diagnosing with Learning Curves</div>
+      <p>Plot train vs validation error against training set size. Underfitting → curves meet at high error. Overfitting → gap between curves.</p>
+    </div>
+  </div>
+
+  <h3 id="regularization">Regularization Techniques</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Technique</th><th>Applies To</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L1 (Lasso)</strong></td><td>Linear models</td><td>Sparse weights, feature selection, can zero out coefficients</td></tr>
+        <tr><td><strong>L2 (Ridge)</strong></td><td>Linear models</td><td>Small weights, no zeros, handles multicollinearity</td></tr>
+        <tr><td><strong>Dropout</strong></td><td>Neural networks</td><td>Randomly zero activations during training — forces redundant representations</td></tr>
+        <tr><td><strong>Early Stopping</strong></td><td>Gradient-based</td><td>Stop when validation loss starts increasing</td></tr>
+        <tr><td><strong>Max Depth / Min Samples</strong></td><td>Trees</td><td>Limit tree growth to prevent memorizing training data</td></tr>
+        <tr><td><strong>Batch Normalization</strong></td><td>Neural networks</td><td>Normalizes activations per batch, acts as regularizer + speeds training</td></tr>
+        <tr><td><strong>Data Augmentation</strong></td><td>Images, NLP</td><td>Artificially expand training data</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 8: HYPERPARAMETER TUNING ═══════════════ -->
+<div class="section" id="tuning">
+  <h2><span class="icon" style="background:rgba(240,196,74,0.15)">🎛</span> Hyperparameter Tuning</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>How</th><th>When</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Grid Search</strong></td>
+          <td>Exhaustive search over discrete grid</td>
+          <td>Few hyperparameters, small search space. Slow but thorough.</td>
+        </tr>
+        <tr>
+          <td><strong>Random Search</strong></td>
+          <td>Random samples from distributions</td>
+          <td>Large search space. Often finds good solutions faster than grid search.</td>
+        </tr>
+        <tr>
+          <td><strong>Bayesian Optimization</strong></td>
+          <td>Build probabilistic model of objective, sample next point intelligently (Optuna, Hyperopt)</td>
+          <td>Expensive evaluations. Most efficient — learns from previous trials.</td>
+        </tr>
+        <tr>
+          <td><strong>Halving / Successive Halving</strong></td>
+          <td>Start with many configs, iteratively eliminate bad ones</td>
+          <td>Fast first-pass with large candidate sets.</td>
+        </tr>
+        <tr>
+          <td><strong>Population-Based</strong></td>
+          <td>Evolutionary algorithms (evolve hyperparams)</td>
+          <td>Complex optimization landscapes, research settings.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">💡 Key Hyperparameters by Model</div>
+    <p><strong>XGBoost/LightGBM</strong>: n_estimators, learning_rate, max_depth, min_child_weight, subsample, colsample_bytree, reg_alpha, reg_lambda. Start with low learning_rate + high n_estimators. <strong>Neural Nets</strong>: learning_rate (most important), batch_size, architecture depth/width, dropout rate, optimizer. <strong>Random Forest</strong>: n_estimators, max_features, max_depth, min_samples_leaf.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 9: CLASS IMBALANCE ═══════════════ -->
+<div class="section" id="imbalance">
+  <h2><span class="icon" style="background:rgba(74,240,196,0.15)">⚡</span> Class Imbalance</h2>
+
+  <p>Real-world data is almost always imbalanced. Fraud: 0.1%. Disease: 2%. Know these strategies cold.</p>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">1. Change Your Metric</div>
+      <p>Stop using accuracy. Use PR-AUC, F1, MCC, or ROC-AUC. This alone often "solves" the perceived problem.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">2. Resampling</div>
+      <p><strong>Undersampling</strong>: Remove majority samples (fast, loses data). <strong>Oversampling</strong>: Duplicate minority (risk of overfitting). <strong>SMOTE</strong>: Synthetic Minority Oversampling — creates synthetic minority samples. <strong>Apply only to training data.</strong></p>
+    </div>
+    <div class="card green">
+      <div class="card-title">3. Class Weights</div>
+      <p>Set <code>class_weight='balanced'</code> in sklearn. Model penalizes minority class errors more. Easiest approach — try this first.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">4. Threshold Tuning</div>
+      <p>Default 0.5 threshold isn't optimal. Move threshold on probability output to optimize the metric that matters. Plot PR curve and pick operating point.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠ Common Mistake</div>
+    <p>Applying SMOTE or resampling <strong>before</strong> train-test split contaminates the test set with synthetic data derived from test examples. Always resample after splitting.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 10: SCENARIOS ═══════════════ -->
+<div class="section" id="scenarios">
+  <div class="section-number">05 — INTERVIEW</div>
+  <h2><span class="icon" style="background:rgba(124,106,247,0.15)">🎯</span> ML Scenario Approaches</h2>
+
+  <p>How to think through common interview scenarios systematically.</p>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Build a fraud detection system"</div>
+    <div class="a">
+      <strong>Frame:</strong> Binary classification. Severely imbalanced (fraud rare). Cost of FN (missed fraud) >> FP (false alarm). <br><br>
+      <strong>Metric:</strong> Recall first (catch all fraud), then optimize Precision (reduce false alarms). Use PR-AUC.<br><br>
+      <strong>Data:</strong> Transaction features (amount, time, merchant, velocity). Create lag features (avg spend last 7d). Flag unusual hours/locations.<br><br>
+      <strong>Model:</strong> LightGBM or XGBoost with <code>scale_pos_weight</code>. Use SMOTE + class weights. Calibrate probabilities. Set low threshold (0.2–0.3).<br><br>
+      <strong>Monitor:</strong> Track precision/recall over time. Fraud patterns shift → retrain frequently. Watch for concept drift.
+    </div>
+  </div>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Predict customer churn"</div>
+    <div class="a">
+      <strong>Frame:</strong> Binary classification. Proactive action possible (offer discount). FN (missing churner) costs more than FP (unnecessary offer).<br><br>
+      <strong>Features:</strong> Usage frequency, days since last login, support tickets, contract end date, payment issues, product engagement score, NPS.<br><br>
+      <strong>Model:</strong> Logistic Regression baseline → XGBoost. Use SHAP values to explain which features drive churn (interpretability for business).<br><br>
+      <strong>Metric:</strong> F1, AUC-ROC. Set threshold to control retention campaign size. Survival analysis if timing matters (when will they churn).
+    </div>
+  </div>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Recommend products (recommendation system)"</div>
+    <div class="a">
+      <strong>Frame:</strong> Ranking problem. Collaborative filtering (user-item interactions) or content-based (item features) or hybrid.<br><br>
+      <strong>Cold start:</strong> New user → content-based or popularity-based. New item → content-based features.<br><br>
+      <strong>Models:</strong> Matrix Factorization (SVD, ALS), Two-Tower Neural Net, BPR, LightFM (hybrid). For large scale: ANN (approximate nearest neighbors) for retrieval, then ranking model.<br><br>
+      <strong>Metric:</strong> Offline: NDCG, MAP, Recall@k. Online: CTR, conversion rate, revenue per session.
+    </div>
+  </div>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Predict house prices"</div>
+    <div class="a">
+      <strong>Frame:</strong> Regression. Target may be skewed → log-transform target. Predict log(price), exponentiate at end.<br><br>
+      <strong>Features:</strong> Size, location (lat/lon, neighborhood), rooms, age, condition, amenities. Engineer: price_per_sqft in neighborhood.<br><br>
+      <strong>Models:</strong> Linear regression baseline, then Gradient Boosting (XGBoost/LightGBM). Spatial models if location strong signal. Neural nets if many features.<br><br>
+      <strong>Metric:</strong> RMSE on log-transformed target (= RMSLE on original). Interpret with MAE in dollar terms for stakeholders.
+    </div>
+  </div>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Classify text (sentiment, topic, spam)"</div>
+    <div class="a">
+      <strong>Frame:</strong> NLP classification. Start simple: TF-IDF + Logistic Regression/LinearSVC (often surprisingly strong).<br><br>
+      <strong>Step up:</strong> Pre-trained BERT (DistilBERT for speed) fine-tuned on your data. Zero-shot if very little labeled data (GPT-style prompting).<br><br>
+      <strong>Features:</strong> TF-IDF unigrams+bigrams, text length, special character ratio, embedding vectors from sentence transformers.<br><br>
+      <strong>Watch for:</strong> Class imbalance (rare topics), distribution shift (slang, new vocabulary), need for domain-specific pre-training.
+    </div>
+  </div>
+
+  <div class="interview-q">
+    <div class="q">Scenario — "Model performing well offline but poorly in production"</div>
+    <div class="a">
+      <strong>Diagnose:</strong> <strong>Data leakage</strong> (test data polluted train), <strong>training-serving skew</strong> (different feature distributions), <strong>concept drift</strong> (data distribution changed over time), <strong>label leakage</strong> (features only available after event).<br><br>
+      <strong>Fix:</strong> Validate feature pipeline parity. Monitor input feature distributions in production. Set up alerts on prediction distribution shift. Retrain with recent data. Use shadow mode deployment.
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 11: DEPLOYMENT ═══════════════ -->
+<div class="section" id="deployment">
+  <h2><span class="icon" style="background:rgba(247,130,106,0.15)">🚀</span> Deployment & Production</h2>
+
+  <h3>MLOps Essentials</h3>
+
+  <div class="card-grid">
+    <div class="card purple">
+      <div class="card-title">Model Serving</div>
+      <p>REST API (Flask/FastAPI). Batch inference for non-real-time. Feature store for consistent features. Serialize with joblib, pickle, or ONNX for portability.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title">Monitoring</div>
+      <p>Track: prediction distribution, input feature drift (PSI, KS-test), model accuracy (if labels available), latency, throughput. Alert on distribution shift.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">Concept Drift</div>
+      <p>Data distribution shifts over time (COVID changed consumer behavior overnight). Detect with PSI > 0.2. Fix: retrain, online learning, or ensemble with recency weight.</p>
+    </div>
+    <div class="card yellow">
+      <div class="card-title">A/B Testing</div>
+      <p>Never deploy blind. Shadow mode first (run parallel, don't serve). Canary deployment (5% traffic). Statistical significance before full rollout.</p>
+    </div>
+  </div>
+
+  <h3>Data Leakage — The Silent Killer</h3>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠ Critical — Data Leakage Types</div>
+    <p>
+      <strong>Target Leakage</strong>: Feature derived from target (e.g., "claim approved" predicts fraud — but claim approval happens after fraud event). Remove any feature not available at prediction time.<br><br>
+      <strong>Train-Test Leakage</strong>: Fitting scaler/imputer on full dataset before split. Always fit transformers on train only.<br><br>
+      <strong>Temporal Leakage</strong>: Using future data to predict the past. In time-series, train on past, test on future — always.<br><br>
+      <strong>Group Leakage</strong>: Same user in both train and test. Use GroupKFold.
+    </p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════ SECTION 12: CHEATSHEET ═══════════════ -->
+<div class="section" id="cheatsheet">
+  <h2><span class="icon" style="background:rgba(74,240,196,0.15)">📋</span> Quick Decision Cheatsheet</h2>
+
+  <h3>When to Use Which Model</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Situation</th><th>Reach For</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Interpretability required, linear data</td><td>Logistic/Linear Regression + Lasso</td><td>Coefficients readable, regulatory compliant</td></tr>
+        <tr><td>General tabular, competitions</td><td>XGBoost / LightGBM</td><td>Best empirical performance on tabular data</td></tr>
+        <tr><td>Many categorical features</td><td>CatBoost or LightGBM</td><td>Native categorical handling</td></tr>
+        <tr><td>High-dimensional, sparse (text, NLP)</td><td>Linear SVM / Logistic + TF-IDF</td><td>Works well in high dimensions, fast</td></tr>
+        <tr><td>Image data</td><td>CNN / pre-trained ResNet/EfficientNet</td><td>Transfer learning, proven on image tasks</td></tr>
+        <tr><td>Text classification, NLU</td><td>BERT / DistilBERT fine-tuned</td><td>Pre-trained language representations</td></tr>
+        <tr><td>Time series forecasting</td><td>ARIMA, Prophet, LightGBM + lag features, LSTM, Temporal Fusion Transformer</td><td>Depends on seasonality, trend, data size</td></tr>
+        <tr><td>Anomaly detection</td><td>Isolation Forest, Autoencoder, DBSCAN</td><td>No labels needed for unsupervised anomaly</td></tr>
+        <tr><td>Dimensionality reduction</td><td>PCA (linear), UMAP (non-linear)</td><td>PCA for interpretable, UMAP for visualization</td></tr>
+        <tr><td>Small dataset (< 1k samples)</td><td>SVM, Logistic Regression, small ensembles</td><td>Low-variance models, avoid deep learning</td></tr>
+        <tr><td>Huge dataset (> 10M samples)</td><td>LightGBM, Linear models, mini-batch SGD</td><td>Scalability. Deep learning viable with GPU.</td></tr>
+        <tr><td>Real-time inference needed</td><td>Logistic Regression, shallow trees, ONNX-exported models</td><td>Sub-ms latency. Avoid heavy ensembles.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The Hierarchy of Fixes for Bad Model Performance</h3>
+  <ol>
+    <li><strong>More data</strong> → Usually the single best lever if available</li>
+    <li><strong>Better features</strong> → Domain knowledge beats algorithm choices</li>
+    <li><strong>Fix data quality</strong> → Outliers, missing values, label errors</li>
+    <li><strong>Different model</strong> → More appropriate to task/data</li>
+    <li><strong>Hyperparameter tuning</strong> → Diminishing returns but necessary</li>
+    <li><strong>Ensembling</strong> → Stack/blend multiple models for last mile gains</li>
+  </ol>
+
+  <div class="callout key">
+    <div class="callout-label">🗝 Universal Interview Framework</div>
+    <p>
+      1. <strong>Clarify</strong> the business problem & success metric<br>
+      2. <strong>Identify</strong> the ML task type (classification/regression/ranking/etc.)<br>
+      3. <strong>Discuss</strong> data: availability, quality, leakage risks, class balance<br>
+      4. <strong>Propose</strong> a baseline model (simple + interpretable first)<br>
+      5. <strong>Suggest</strong> more powerful models and why they'd help<br>
+      6. <strong>Define</strong> evaluation metric (and why that specific one)<br>
+      7. <strong>Discuss</strong> validation strategy (CV, time-series split, group split)<br>
+      8. <strong>Address</strong> deployment: drift, retraining, A/B testing<br>
+      9. <strong>Mention</strong> trade-offs and what you'd do with more time/data
+    </p>
+  </div>
+
+  <h3>Essential Things to Always Mention</h3>
+  <ul>
+    <li>Prevent data leakage — always fit on train, transform test</li>
+    <li>Establish a baseline before complex models</li>
+    <li>Choose metric aligned with business cost of errors</li>
+    <li>Stratified cross-validation for imbalanced classification</li>
+    <li>Temporal split for any time-series or time-sensitive data</li>
+    <li>Check for concept drift in production</li>
+    <li>Use SHAP for model explainability (works for any model)</li>
+    <li>Calibrate probabilities if your output is used for decisions (Platt scaling, isotonic regression)</li>
+    <li>Monitor both input distribution AND output distribution in production</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+</body>
+</html>
